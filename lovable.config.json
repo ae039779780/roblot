@@ -1,0 +1,251 @@
+{
+  "project": {
+    "name": "Paperclip + Rafo-B Integration",
+    "description": "AI agent orchestration for Rafo-B fintech platform using Paperclip",
+    "version": "1.0.0",
+    "type": "nodejs",
+    "framework": "express"
+  },
+  "runtime": {
+    "engine": "node",
+    "version": ">=18.0.0",
+    "packageManager": "npm"
+  },
+  "scripts": {
+    "dev": "node src/server.js",
+    "start": "node src/server.js",
+    "test": "node --test tests/**/*.test.js",
+    "lint": "eslint src",
+    "agents:setup": "node src/paperclip-agents.js setup",
+    "agents:status": "node src/paperclip-agents.js status",
+    "agents:create": "node src/paperclip-agents.js create"
+  },
+  "entryPoint": "src/server.js",
+  "port": 3000,
+  "environment": {
+    "variables": {
+      "PAPERCLIP_API_URL": {
+        "description": "Paperclip API endpoint",
+        "default": "http://127.0.0.1:3100/api",
+        "required": true,
+        "sensitive": false
+      },
+      "PAPERCLIP_COMPANY_ID": {
+        "description": "Your Paperclip company ID",
+        "default": "a8ae11d3-b083-44a5-a7e3-51875169b929",
+        "required": true,
+        "sensitive": false
+      },
+      "RAFO_B_ENVIRONMENT": {
+        "description": "Environment (development/staging/production)",
+        "default": "development",
+        "required": false,
+        "sensitive": false
+      },
+      "RAFO_B_API_PORT": {
+        "description": "Port for Rafo-B API",
+        "default": "3000",
+        "required": false,
+        "sensitive": false
+      },
+      "OPENAI_API_KEY": {
+        "description": "OpenAI API key for AI features",
+        "required": false,
+        "sensitive": true
+      },
+      "AIRWALLEX_API_KEY": {
+        "description": "Airwallex API key",
+        "required": false,
+        "sensitive": true
+      },
+      "AIRWALLEX_CLIENT_ID": {
+        "description": "Airwallex client ID",
+        "required": false,
+        "sensitive": true
+      },
+      "AIRWALLEX_ENVIRONMENT": {
+        "description": "Airwallex environment (sandbox/production)",
+        "default": "sandbox",
+        "required": false,
+        "sensitive": false
+      },
+      "DB_HOST": {
+        "description": "Database host",
+        "default": "localhost",
+        "required": false,
+        "sensitive": false
+      },
+      "DB_PORT": {
+        "description": "Database port",
+        "default": "5432",
+        "required": false,
+        "sensitive": false
+      },
+      "DB_NAME": {
+        "description": "Database name",
+        "default": "rafo_b_dev",
+        "required": false,
+        "sensitive": false
+      },
+      "DB_USER": {
+        "description": "Database user",
+        "required": false,
+        "sensitive": false
+      },
+      "DB_PASSWORD": {
+        "description": "Database password",
+        "required": false,
+        "sensitive": true
+      },
+      "LOG_LEVEL": {
+        "description": "Logging level (debug/info/warn/error)",
+        "default": "debug",
+        "required": false,
+        "sensitive": false
+      },
+      "NODE_ENV": {
+        "description": "Node environment",
+        "default": "development",
+        "required": false,
+        "sensitive": false
+      }
+    }
+  },
+  "dependencies": {
+    "@paperclipai/sdk": "^0.1.0",
+    "axios": "^1.6.0",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "node-fetch": "^3.3.1",
+    "uuid": "^9.0.0"
+  },
+  "devDependencies": {
+    "eslint": "^8.50.0"
+  },
+  "files": [
+    {
+      "path": "src/server.js",
+      "description": "Express API server - Main application entry point"
+    },
+    {
+      "path": "src/paperclip-agents.js",
+      "description": "Paperclip agent management utilities"
+    },
+    {
+      "path": "package.json",
+      "description": "Project dependencies and scripts"
+    },
+    {
+      "path": ".env.example",
+      "description": "Environment variables template"
+    }
+  ],
+  "endpoints": {
+    "health": {
+      "method": "GET",
+      "path": "/health",
+      "description": "Health check endpoint"
+    },
+    "docs": {
+      "method": "GET",
+      "path": "/docs",
+      "description": "API documentation"
+    },
+    "agents_list": {
+      "method": "GET",
+      "path": "/agents",
+      "description": "List all Paperclip agents"
+    },
+    "agents_detail": {
+      "method": "GET",
+      "path": "/agents/:id",
+      "description": "Get specific agent details"
+    },
+    "agents_task": {
+      "method": "POST",
+      "path": "/agents/:id/task",
+      "description": "Assign task to agent"
+    },
+    "agents_wake": {
+      "method": "POST",
+      "path": "/agents/:id/wake",
+      "description": "Wake/restart agent"
+    },
+    "transfers": {
+      "method": "POST",
+      "path": "/transfers",
+      "description": "Create transfer (triggers agents)"
+    }
+  },
+  "commands": {
+    "setup_agents": {
+      "name": "Setup Agents",
+      "description": "Initialize all Rafo-B agents in Paperclip",
+      "command": "npm run agents:setup",
+      "needsTerminal": true
+    },
+    "agent_status": {
+      "name": "Agent Status",
+      "description": "Print current agent status report",
+      "command": "npm run agents:status",
+      "needsTerminal": true
+    },
+    "create_agent": {
+      "name": "Create Agent",
+      "description": "Create a new agent (requires parameters)",
+      "command": "npm run agents:create",
+      "needsTerminal": true,
+      "parameters": [
+        {
+          "name": "name",
+          "description": "Agent name",
+          "type": "string"
+        },
+        {
+          "name": "role",
+          "description": "Agent role",
+          "type": "string"
+        },
+        {
+          "name": "parentId",
+          "description": "Parent agent ID",
+          "type": "string"
+        },
+        {
+          "name": "goal",
+          "description": "Agent goal",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "build": {
+    "skip": true,
+    "reasoning": "Node.js application runs directly without build step"
+  },
+  "testing": {
+    "framework": "node-test",
+    "command": "npm test",
+    "testDir": "tests/"
+  },
+  "export": {
+    "formats": ["zip", "docker"],
+    "dockerFile": {
+      "enabled": true,
+      "baseImage": "node:18-alpine",
+      "workdir": "/app",
+      "expose": [3000]
+    }
+  },
+  "keywords": [
+    "paperclip",
+    "ai-agents",
+    "rafo-b",
+    "fintech",
+    "orchestration",
+    "express",
+    "nodejs"
+  ],
+  "author": "Rafo-B",
+  "license": "MIT"
+}
