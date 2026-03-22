@@ -1,0 +1,1 @@
+# Paperclip + Rafo-B Integration
